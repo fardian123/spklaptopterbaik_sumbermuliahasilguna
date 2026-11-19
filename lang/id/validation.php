@@ -1,0 +1,93 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus diterima.',
+    'array' => ':attribute harus berupa array.',
+    'between' => [
+        'array' => ':attribute harus memiliki antara :min dan :max item.',
+        'file' => ':attribute harus berukuran antara :min dan :max kilobita.',
+        'numeric' => ':attribute harus bernilai antara :min dan :max.',
+        'string' => ':attribute harus terdiri dari :min sampai :max karakter.',
+    ],
+    'boolean' => ':attribute harus bernilai benar atau salah.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini salah.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'decimal' => ':attribute harus memiliki :decimal angka desimal.',
+    'different' => ':attribute dan :other harus berbeda.',
+    'digits' => ':attribute harus terdiri dari :digits digit.',
+    'email' => 'Format :attribute tidak valid.',
+    'enum' => ':attribute yang dipilih tidak valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'extensions' => ':attribute harus berekstensi: :values.',
+    'file' => ':attribute harus berupa berkas.',
+    'filled' => ':attribute wajib diisi.',
+    'gt' => [
+        'numeric' => ':attribute harus lebih besar dari :value.',
+        'string' => ':attribute harus lebih dari :value karakter.',
+    ],
+    'gte' => [
+        'numeric' => ':attribute harus lebih besar atau sama dengan :value.',
+        'string' => ':attribute harus minimal :value karakter.',
+    ],
+    'image' => ':attribute harus berupa gambar.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa bilangan bulat.',
+    'lt' => [
+        'numeric' => ':attribute harus lebih kecil dari :value.',
+        'string' => ':attribute harus kurang dari :value karakter.',
+    ],
+    'lte' => [
+        'numeric' => ':attribute harus lebih kecil atau sama dengan :value.',
+        'string' => ':attribute harus maksimal :value karakter.',
+    ],
+    'max' => [
+        'array' => ':attribute maksimal memiliki :max item.',
+        'file' => 'Ukuran :attribute maksimal :max kilobita.',
+        'numeric' => ':attribute maksimal bernilai :max.',
+        'string' => ':attribute maksimal :max karakter.',
+    ],
+    'mimes' => ':attribute harus berupa berkas bertipe: :values.',
+    'mimetypes' => ':attribute harus berupa berkas bertipe: :values.',
+    'min' => [
+        'array' => ':attribute minimal memiliki :min item.',
+        'file' => 'Ukuran :attribute minimal :min kilobita.',
+        'numeric' => ':attribute minimal bernilai :min.',
+        'string' => ':attribute minimal :min karakter.',
+    ],
+    'not_in' => ':attribute yang dipilih tidak valid.',
+    'numeric' => ':attribute harus berupa angka.',
+    'present' => ':attribute harus ada.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'required_if' => ':attribute wajib diisi bila :other bernilai :value.',
+    'required_with' => ':attribute wajib diisi bila :values diisi.',
+    'same' => ':attribute dan :other harus sama.',
+    'size' => [
+        'array' => ':attribute harus memuat :size item.',
+        'file' => 'Ukuran :attribute harus :size kilobita.',
+        'numeric' => ':attribute harus bernilai :size.',
+        'string' => ':attribute harus terdiri dari :size karakter.',
+    ],
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah digunakan.',
+    'uploaded' => ':attribute gagal diunggah.',
+    'url' => 'Format :attribute tidak valid.',
+
+    'password' => [
+        'letters' => ':attribute harus mengandung setidaknya satu huruf.',
+        'mixed' => ':attribute harus mengandung huruf besar dan huruf kecil.',
+        'numbers' => ':attribute harus mengandung setidaknya satu angka.',
+        'symbols' => ':attribute harus mengandung setidaknya satu simbol.',
+        'uncompromised' => ':attribute pernah bocor di internet. Pilih :attribute lain.',
+    ],
+
+    'custom' => [],
+
+    'attributes' => [
+        'name' => 'nama',
+        'email' => 'email',
+        'password' => 'kata sandi',
+        'current_password' => 'kata sandi saat ini',
+    ],
+];
