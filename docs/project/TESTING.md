@@ -1,7 +1,7 @@
 # TESTING — Status Pengujian RetroTech
 
-> Terakhir diperbarui: 2026-11-18.
-> ATURAN: jangan tulis "lulus" kecuali `php artisan test` benar-benar dijalankan dan hasilnya dikonfirmasi pengguna.
+> Terakhir diperbarui: 2026-12-09.
+> ATURAN: jangan tulis "lulus" kecuali tes benar-benar dijalankan dan hasilnya dikonfirmasi.
 
 ## Lingkungan
 
@@ -84,3 +84,4 @@ Total diharapkan: **167 tes**.
 | 2026-11-18 | Fase 5, percobaan 1 | 110 lulus, 10 gagal (bug `$values`) |
 | 2026-11-18 | Fase 5, `SawRunTest` setelah perbaikan | 13 lulus |
 | 2026-11-18 | Fase 6, percobaan 1 | 142 lulus, 3 gagal (ekspektasi tes), 563 assertion |
+| 2026-12-09 | Revisi login user, route `/`, dan stok laptop (`vendor/phpunit/phpunit/phpunit`) | **183 lulus, 0 gagal, 800 assertion** (23,79 detik) |

@@ -72,14 +72,17 @@
                     </div>
 
                     <div class="retro-form-section">
-                        <div class="retro-form-section-title">3. Harga</div>
+                        <div class="retro-form-section-title">3. Harga &amp; stok</div>
                         <div class="row">
-                            <x-retro.select class="col-md-6" name="price_category" label="Kategori harga" :required="true"
+                            <x-retro.select class="col-md-5" name="price_category" label="Kategori harga" :required="true"
                                 placeholder="Pilih kategori" :options="$categories->pluck('category', 'category')->all()"
                                 :value="$alternative->price_category" />
-                            <x-retro.field class="col-md-6" name="actual_price" label="Harga aktual (Rp, opsional)"
+                            <x-retro.field class="col-md-4" name="actual_price" label="Harga aktual (Rp, opsional)"
                                 type="number" min="0" :value="$alternative->actual_price"
                                 help="Kosongkan bila tidak diketahui. Jangan diisi dengan perkiraan." />
+                            <x-retro.field class="col-md-3" name="stock" label="Stok (unit)"
+                                type="number" min="0" :value="$alternative->stock ?? 0"
+                                help="Isi 0 bila stok habis." />
                         </div>
                     </div>
 

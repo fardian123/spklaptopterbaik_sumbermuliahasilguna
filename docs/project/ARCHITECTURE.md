@@ -423,4 +423,12 @@ Tampilan hanya menerima array daftar putih; model Eloquent, skor, dan peringkat 
 
 ### Route Fase 7
 
-Publik: `recommendation.index` (`GET /rekomendasi`, throttle 60/menit). Admin: `admin.price-categories.index|update`.
+Terautentikasi (`auth`): `home` (`GET /cari`), `recommendation.index` (`GET /rekomendasi`, throttle 60/menit), `logout` (`POST /logout`). Tamu (`guest`): `login` (`GET /`), `login.attempt` (`POST /login`). Admin: `admin.price-categories.index|update`.
+
+---
+
+## Pembaruan Revisi (2026-12-09)
+
+- `users`: ditambah kolom `role` (`admin` | `user`, default `user`, non-mass-assignable) via `2026_12_09_000001_add_role_to_users_table.php`; helper `User::isAdmin()` dan `User::isUser()`; `UserSeeder` membuat akun default `user`.
+- `alternatives`: ditambah kolom `stock` (`unsignedInteger`, default `0`) via `2026_12_09_000002_add_stock_to_alternatives_table.php`; diperbarui di `AlternativeFactory`, `AlternativeSeeder`, `AlternativeRequest`, `AlternativeController`, `AlternativeColumns`, `AlternativeImportService`, `ExportController`, `PublicLaptopResource` (`stok`), serta view admin dan rekomendasi.
+- Halaman awal `/` diganti menjadi form login bersama (`auth/login.blade.php`) tanpa hero; pencarian (`/cari`) dan hasil rekomendasi (`/rekomendasi`) membutuhkan login.

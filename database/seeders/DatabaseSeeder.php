@@ -11,9 +11,10 @@ class DatabaseSeeder extends Seeder
         // Urutan penting: kategori harga dan kriteria harus ada sebelum alternatif.
         $this->call([
             AdminSeeder::class,
+            UserSeeder::class,
             PriceCategorySeeder::class,
-            // CriteriaSeeder::class,
-            // AlternativeSeeder::class,
+            CriteriaSeeder::class,
+            AlternativeSeeder::class,
         ]);
     }
 }

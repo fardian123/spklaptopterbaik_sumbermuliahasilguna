@@ -27,8 +27,9 @@ class AdminSeeder extends Seeder
         $user = User::firstOrNew(['email' => $config['email']]);
 
         if ($user->exists) {
-            if (! $user->is_admin) {
+            if (! $user->is_admin || $user->role !== User::ROLE_ADMIN) {
                 $user->is_admin = true;
+                $user->role = User::ROLE_ADMIN;
                 $user->save();
             }
             $this->command?->warn("Akun {$user->email} sudah ada; kata sandi tidak diubah.");
@@ -39,6 +40,7 @@ class AdminSeeder extends Seeder
         $user->name = $config['name'];
         $user->password = $config['password']; // di-hash oleh cast 'hashed'
         $user->is_admin = true;
+        $user->role = User::ROLE_ADMIN;
         $user->email_verified_at = now();
         $user->save();
 

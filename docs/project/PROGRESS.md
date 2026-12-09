@@ -220,6 +220,17 @@ Config `retrotech.public.*`; request `RecommendationRequest`, `PriceCategoryRequ
 
 1. Konfirmasi 167 tes dan cek manual.
 2. Fase 8: regresi menyeluruh, keamanan (CSRF, throttle, XSS pada input publik, hak akses admin, header keamanan), responsivitas, aksesibilitas, pembersihan berkas import yang ditinggalkan (opsional), README dan dokumentasi akhir.
+
+---
+
+## Revisi Login User & Stok Laptop (2026-12-09)
+
+- [✅] Halaman awal `/` menjadi halaman login bersama (hero dihapus); `/admin/login` diarahkan ke `/`.
+- [✅] Role baru `user` ditambahkan (`users.role`, `User::isAdmin()`, `User::isUser()`, `UserFactory::user()`, `UserSeeder`).
+- [✅] Pencarian (`/cari`, `name('home')`) dan hasil rekomendasi (`/rekomendasi`) diproteksi middleware `auth`; `POST /logout` bersama untuk admin & user.
+- [✅] Kolom `alternatives.stock` ditambahkan (`AlternativeFactory`, `AlternativeSeeder`, `AlternativeColumns`, `AlternativeImportService`, `ExportController`, CRUD admin, `PublicLaptopResource` + `recommendations.blade.php`).
+- [✅] Full PHPUnit test suite (`vendor/phpunit/phpunit/phpunit`): **183 lulus, 0 gagal, 800 assertion** (23,79 detik).
+- [ ] Jalankan `php artisan migrate` dan `php artisan db:seed --class=UserSeeder` pada MySQL Laragon lokal (serta `AlternativeSeeder` setelah Excel/CSV diperbarui dengan kolom `Stok`).
 ### Checklist
 
 - [✅] Fase 5: `php artisan test --filter SawRunTest` = **13 lulus, 0 gagal** (PASS)

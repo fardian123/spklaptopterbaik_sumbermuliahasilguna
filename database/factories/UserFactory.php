@@ -24,12 +24,24 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'is_admin' => false,
+            'role' => User::ROLE_USER,
             'remember_token' => Str::random(10),
         ];
     }
 
     public function admin(): static
     {
-        return $this->state(fn () => ['is_admin' => true]);
+        return $this->state(fn () => [
+            'is_admin' => true,
+            'role' => User::ROLE_ADMIN,
+        ]);
+    }
+
+    public function user(): static
+    {
+        return $this->state(fn () => [
+            'is_admin' => false,
+            'role' => User::ROLE_USER,
+        ]);
     }
 }

@@ -23,12 +23,12 @@
 - SAW **global**; pencarian publik memfilter per segmen memakai skor global.
 - **SKU** disimpan tetapi tidak boleh tampil atau terkirim ke publik.
 - Alternatif `needs_review` (A79, A99, A100) diimpor apa adanya; jangan "dibetulkan" tanpa persetujuan.
-- Satu admin dari seeder; tidak ada manajemen admin.
+- Satu admin dari seeder (`AdminSeeder`); akun pengguna standar (`role = user`) dari `UserSeeder`. Tidak ada registrasi publik.
 
 ## Guard rails (jangan dilanggar tanpa persetujuan eksplisit pengguna)
 
 1. Autentikasi manual; dilarang Breeze/Jetstream/UI/paket autentikasi.
-2. Tidak ada akun/login/registrasi publik.
+2. Halaman awal `/` adalah halaman login bersama (tanpa hero/landing publik). Tidak ada registrasi publik; terdapat dua role (`admin` dan `user`). Komponen pencarian rekomendasi (`/cari` dan `/rekomendasi`) wajib login.
 3. Tidak ada gambar laptop (field, upload, placeholder).
 4. Tidak ada segmen baru.
 5. Tidak ada data rekayasa (harga, spesifikasi, hasil).
@@ -80,10 +80,11 @@
 20. Selalu sertakan semua variabel yang dipakai di closure (`use (...)`) dan ingat: sandbox asisten tidak bisa menjalankan Laravel, jadi bug seperti itu hanya terlihat dari hasil tes pengguna.
 - CSV ekspor memakai pemisah `;` + UTF-8 BOM; pengimpor mengenali `;`, `,`, dan tab. Header dikenali lewat nama/alias (`AlternativeColumns`), baris header dicari di 10 baris pertama (mendukung Excel asli pengguna). Batas: 2 MB, 1000 baris.
 
-21. Halaman publik HANYA membaca hasil lewat `SawService::latestValidRun()` (null = tampilkan "Rekomendasi sedang diperbarui") dan HANYA menampilkan data lewat `PublicLaptopResource` (daftar putih). Dilarang di publik: SKU, kode internal, skor, peringkat, bobot, nama metode (AHP/SAW), status/catatan tinjauan, harga aktual. Tes kebocoran harus tetap hijau.
+21. Halaman rekomendasi (wajib login) HANYA membaca hasil lewat `SawService::latestValidRun()` (null = tampilkan "Rekomendasi sedang diperbarui") dan HANYA menampilkan data lewat `PublicLaptopResource` (daftar putih, termasuk `stok`). Dilarang tampil: SKU, kode internal, skor, peringkat, bobot, nama metode (AHP/SAW), status/catatan tinjauan, harga aktual. Tes kebocoran harus tetap hijau.
 22. Filter publik: segmen sama persis dengan keperluan; harga = irisan rentang pengguna dengan interval `price_category_maps` ([min, max), max null = tanpa batas). Tidak ada perluasan filter atau penggantian segmen otomatis; saran hanya tautan yang diklik pengguna.
 23. Saat menulis tes atas CSV dari `fputcsv`, ingat sel bertanda kurung/spasi diberi tanda kutip (`"Nama Produk"`). Jangan menulis ekspektasi tanpa kutip.
 
-- Pencarian publik: `GET /rekomendasi?min=&max=&keperluan=`. Harga opsional (format `5.000.000`, `5000000`, `Rp 5.000.000`), keperluan wajib. Validasi gagal mengarahkan ke `/#cari` dengan input dipertahankan. Interval kategori harga diedit admin di `/admin/price-categories` (belum ditinjau = `is_reviewed` false).
+- Pencarian rekomendasi: `GET /cari` (form) dan `GET /rekomendasi?min=&max=&keperluan=` (hasil), keduanya memerlukan login (`auth`). Harga opsional (format `5.000.000`, `5000000`, `Rp 5.000.000`), keperluan wajib. Validasi gagal mengarahkan ke `/cari#cari` dengan input dipertahankan. Interval kategori harga diedit admin di `/admin/price-categories` (belum ditinjau = `is_reviewed` false).
+- Setiap alternatif laptop memiliki field `stock` (integer >= 0, bawaan 0) yang dikelola admin, didukung di factory, seeder (`AlternativeSeeder` membaca kolom `Stok`/`Stock` secara dinamis dari XLSX/CSV bila tersedia), import/export, dan ditampilkan pada hasil rekomendasi (`stok`).
 
 25. Jangan menamai method di FormRequest dengan nama method milik `Illuminate\Http\Request` (`segment`, `segments`, `path`, `url`, `input`, `query`, `all`, `only`, `user`, `route`, `merge`, dll.); pakai nama spesifik seperti `targetSegment()`. Bentrokan ini menghasilkan fatal error saat kelas dimuat.

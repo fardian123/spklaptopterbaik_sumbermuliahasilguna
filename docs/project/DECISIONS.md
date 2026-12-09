@@ -146,3 +146,17 @@ X-29 s.d. X-36 berstatus DITULIS. Tes pertama: 110 lulus, 10 gagal karena bug im
 
 - X-53: apakah laptop bertanda "perlu ditinjau" (A79, A99, A100) boleh tampil ke publik? Beralih dengan satu nilai konfigurasi.
 - Pembersihan berkas import yang ditinggalkan (opsional, Fase 8).
+
+---
+
+## Revisi Autentikasi User, Halaman Awal Login, dan Stok Laptop (2026-12-09)
+
+> KOREKSI terhadap keputusan awal (`PROJECT_BRIEF` bagian 2 & 12, `X-10`, `X-46`, `X-50`): sesuai permintaan revisi pengguna, akses pencarian rekomendasi kini memerlukan login, halaman awal (`/`) diganti menjadi halaman login bersama tanpa hero, ditambahkan role `user`, dan ditambahkan informasi `stock` pada setiap laptop.
+
+| ID | Keputusan | Alasan / catatan |
+|---|---|---|
+| X-57 | Route `/` menjadi halaman login bersama (`name('login')`, middleware `guest`); halaman hero/landing dihapus; `/admin/login` diarahkan ke `/`. | Permintaan pengguna: `/` langsung halaman login untuk admin dan user |
+| X-58 | Role baru `user` ditambahkan lewat kolom `users.role` (`admin` \| `user`, default `user`, tidak mass-assignable); `UserFactory` (`user()`, `admin()`) dan `UserSeeder` diperbarui/ditambahkan. | Pengguna dan admin menggunakan form login yang sama; admin diarahkan ke `/admin`, user ke `/cari` |
+| X-59 | Pencarian (`GET /cari`, `name('home')`) dan hasil rekomendasi (`GET /rekomendasi`) diproteksi middleware `auth`; `POST /logout` (`auth`) digunakan bersama oleh admin dan user. | Pencarian rekomendasi laptop memerlukan login |
+| X-60 | Kolom `alternatives.stock` (`unsignedInteger`, default `0`) ditambahkan melalui migrasi baru; didukung di `AlternativeFactory`, `AlternativeSeeder` (deteksi header dinamis `Stok`/`Stock` pada XLSX/CSV), form/tabel/detail admin, dan import/export (`AlternativeColumns`). | Stok tidak memengaruhi bobot/kriteria SAW |
+| X-61 | `PublicLaptopResource` (koreksi atas X-50) menambahkan kunci daftar putih `stok` (integer) dan menampilkannya pada kartu hasil rekomendasi (`Stok: X unit` / `Stok habis`). | Permintaan pengguna: informasi stok tampil saat user mencari rekomendasi |

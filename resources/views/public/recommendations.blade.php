@@ -52,11 +52,15 @@
                             <div><dt>Penyimpanan</dt><dd>{{ $item['penyimpanan'] }}</dd></div>
                             <div><dt>GPU</dt><dd>{{ $item['gpu'] }}</dd></div>
                             <div><dt>Layar</dt><dd>{{ $item['layar'] }}</dd></div>
+                            <div><dt>Stok</dt><dd>{{ $item['stok'] > 0 ? $item['stok'].' unit' : 'Habis (0 unit)' }}</dd></div>
                         </dl>
 
                         <div class="d-flex flex-wrap gap-2 mb-2">
                             <x-retro.badge tone="neutral" icon="bi-cash-coin">{{ $item['kategori_harga'] }}@if ($item['rentang_harga'] !== '') · {{ $item['rentang_harga'] }}@endif</x-retro.badge>
                             <x-retro.badge tone="success" icon="bi-bullseye">{{ $item['segmen'] }}</x-retro.badge>
+                            <x-retro.badge :tone="$item['stok'] > 0 ? 'info' : 'danger'" :icon="$item['stok'] > 0 ? 'bi-box-seam' : 'bi-x-circle'">
+                                {{ $item['stok'] > 0 ? 'Stok: '.$item['stok'].' unit' : 'Stok habis' }}
+                            </x-retro.badge>
                         </div>
                         <p class="retro-laptop-reason mb-0">{{ $item['alasan'] }}</p>
                     </article>

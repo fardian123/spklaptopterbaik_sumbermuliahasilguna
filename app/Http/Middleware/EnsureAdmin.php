@@ -22,7 +22,7 @@ class EnsureAdmin
             return redirect()->guest(route('login'));
         }
 
-        if (! $user->is_admin) {
+        if (! $user->isAdmin()) {
             abort(403, 'Akses khusus admin.');
         }
 

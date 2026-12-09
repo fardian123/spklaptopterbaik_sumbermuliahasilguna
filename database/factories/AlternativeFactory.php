@@ -27,6 +27,7 @@ class AlternativeFactory extends Factory
             'screen' => '14.0" WUXGA / IPS',
             'price_category' => 'Sedang (Rp 8 Jt - Rp 12 Jt)',
             'actual_price' => null,
+            'stock' => fake()->numberBetween(1, 20),
             'target_segment' => TargetSegment::Office,
             'is_active' => true,
             'needs_review' => false,

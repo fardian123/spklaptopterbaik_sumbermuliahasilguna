@@ -37,8 +37,7 @@ class AuthController extends Controller
         // Auth::attempt memverifikasi kata sandi dengan Hash facade (bcrypt/argon sesuai konfigurasi Laravel).
         $authenticated = Auth::attempt($request->only('email', 'password'));
 
-        // Hanya akun admin yang boleh masuk. Pesan dibuat generik agar tidak membocorkan keberadaan akun.
-        if ($authenticated && ! Auth::user()->is_admin) {
+        if ($authenticated && ! (Auth::user()->isAdmin() || Auth::user()->isUser())) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -57,20 +56,38 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate(); // cegah session fixation
 
-        ActivityLogger::record('login.success', 'Admin berhasil masuk');
+        $user = Auth::user();
 
-        return redirect()->intended(route('admin.dashboard'));
+        if ($user->isAdmin()) {
+            ActivityLogger::record('login.success', 'Admin berhasil masuk', ['role' => 'admin']);
+
+            return redirect()->intended(route('admin.dashboard'));
+        }
+
+        ActivityLogger::record('login.success', 'Pengguna berhasil masuk', ['role' => 'user']);
+
+        // Cegah user non-admin diarahkan ke URL admin yang sempat dicoba sebelum login.
+        $intended = (string) $request->session()->get('url.intended', '');
+        $intendedPath = (string) parse_url($intended, PHP_URL_PATH);
+        if ($intendedPath === '/admin' || str_starts_with($intendedPath, '/admin/')) {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('home');
+        }
+
+        return redirect()->intended(route('home'));
     }
 
     public function logout(Request $request): RedirectResponse
     {
-        ActivityLogger::record('logout', 'Admin keluar');
+        $label = $request->user()?->isAdmin() ? 'Admin keluar' : 'Pengguna keluar';
+        ActivityLogger::record('logout', $label);
 
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('status', 'Kamu sudah keluar.');
+        return redirect()->route('login')->with('status', 'Kamu sudah keluar.');
     }
 
     private function emailForLog(Request $request): string

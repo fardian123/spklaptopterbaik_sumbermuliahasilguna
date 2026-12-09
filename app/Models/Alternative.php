@@ -15,7 +15,7 @@ class Alternative extends Model
 
     protected $fillable = [
         'code', 'vendor', 'product_title', 'sku', 'processor', 'ram_gb', 'storage_gb',
-        'gpu', 'screen', 'price_category', 'actual_price', 'target_segment',
+        'gpu', 'screen', 'price_category', 'actual_price', 'stock', 'target_segment',
         'is_active', 'needs_review', 'review_note',
     ];
 
@@ -28,6 +28,7 @@ class Alternative extends Model
             'ram_gb' => 'integer',
             'storage_gb' => 'integer',
             'actual_price' => 'integer',
+            'stock' => 'integer',
             'target_segment' => TargetSegment::class,
             'is_active' => 'boolean',
             'needs_review' => 'boolean',
@@ -59,5 +60,12 @@ class Alternative extends Model
         $gb = (int) $this->storage_gb;
 
         return ($gb >= 1024 && $gb % 1024 === 0) ? ($gb / 1024).' TB' : $gb.' GB';
+    }
+
+    public function getStockLabelAttribute(): string
+    {
+        $stock = (int) $this->stock;
+
+        return $stock > 0 ? $stock.' unit' : 'Stok habis';
     }
 }

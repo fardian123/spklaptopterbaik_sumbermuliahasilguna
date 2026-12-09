@@ -31,7 +31,7 @@ class ImportExportTest extends TestCase
 
     private function headers(): array
     {
-        return ['Kode', 'Vendor', 'Nama Produk', 'SKU', 'Prosesor', 'RAM', 'Storage', 'GPU', 'Layar', 'Kategori Harga', 'Segmen Target', 'Harga Aktual', 'Aktif', 'Perlu Ditinjau', 'Catatan Tinjauan'];
+        return ['Kode', 'Vendor', 'Nama Produk', 'SKU', 'Prosesor', 'RAM', 'Storage', 'GPU', 'Layar', 'Kategori Harga', 'Segmen Target', 'Harga Aktual', 'Stok', 'Aktif', 'Perlu Ditinjau', 'Catatan Tinjauan'];
     }
 
     private function row(array $override = []): array
@@ -49,6 +49,7 @@ class ImportExportTest extends TestCase
             'Kategori Harga' => 'Sangat Mahal (> Rp 18 Jt)',
             'Segmen Target' => 'Gamer / High Performance',
             'Harga Aktual' => '',
+            'Stok' => '',
             'Aktif' => '',
             'Perlu Ditinjau' => '',
             'Catatan Tinjauan' => '',
@@ -274,13 +275,14 @@ class ImportExportTest extends TestCase
 
     public function test_format_angka_dan_status_yang_beragam_dibaca_benar(): void
     {
-        $this->upload($this->csv([$this->row(['RAM' => '16 GB', 'Storage' => '512', 'Harga Aktual' => '12.500.000', 'Aktif' => 'tidak'])]));
+        $this->upload($this->csv([$this->row(['RAM' => '16 GB', 'Storage' => '512', 'Harga Aktual' => '12.500.000', 'Stok' => '9', 'Aktif' => 'tidak'])]));
         $this->post(route('admin.import.confirm'))->assertSessionHas('status');
 
         $alternative = Alternative::where('code', 'IMP-1')->firstOrFail();
         $this->assertSame(16, $alternative->ram_gb);
         $this->assertSame(512, $alternative->storage_gb);
         $this->assertSame(12500000, (int) $alternative->actual_price);
+        $this->assertSame(9, $alternative->stock);
         $this->assertFalse($alternative->is_active);
     }
 
@@ -376,8 +378,8 @@ class ImportExportTest extends TestCase
 
     public function test_hasil_ekspor_dapat_diimpor_kembali_tanpa_error(): void
     {
-        $this->makeAlt('RT-1');
-        $this->makeAlt('RT-2', ['target_segment' => 'Gamer / High Performance', 'actual_price' => 7500000]);
+        $this->makeAlt('RT-1', ['stock' => 4]);
+        $this->makeAlt('RT-2', ['target_segment' => 'Gamer / High Performance', 'actual_price' => 7500000, 'stock' => 11]);
 
         $exported = $this->get(route('admin.export.alternatives', 'csv'))->assertOk()->streamedContent();
 
@@ -386,5 +388,7 @@ class ImportExportTest extends TestCase
 
         $this->assertDatabaseCount('alternatives', 2);
         $this->assertSame(7500000, (int) Alternative::where('code', 'RT-2')->firstOrFail()->actual_price);
+        $this->assertSame(4, Alternative::where('code', 'RT-1')->firstOrFail()->stock);
+        $this->assertSame(11, Alternative::where('code', 'RT-2')->firstOrFail()->stock);
     }
 }

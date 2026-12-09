@@ -1,6 +1,6 @@
 @extends('layouts.auth')
 
-@section('title', 'Masuk Admin')
+@section('title', 'Masuk')
 
 @section('content')
     <x-retro.panel title="login.exe" icon="bi-terminal">

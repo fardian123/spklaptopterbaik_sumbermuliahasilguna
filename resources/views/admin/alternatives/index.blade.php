@@ -84,6 +84,7 @@
                             <x-retro.sort-th field="storage_gb" label="Storage" :sort="$filters['sort']" :dir="$filters['dir']" />
                             <th scope="col">GPU</th>
                             <x-retro.sort-th field="price_category" label="Kategori harga" :sort="$filters['sort']" :dir="$filters['dir']" />
+                            <x-retro.sort-th field="stock" label="Stok" :sort="$filters['sort']" :dir="$filters['dir']" />
                             <x-retro.sort-th field="target_segment" label="Segmen" :sort="$filters['sort']" :dir="$filters['dir']" />
                             <th scope="col">Status</th>
                             <th scope="col" class="text-end">Aksi</th>
@@ -103,6 +104,11 @@
                                 <td class="mono text-nowrap">{{ $alternative->storage_label }}</td>
                                 <td>{{ $alternative->gpu }}</td>
                                 <td class="small">{{ $alternative->price_category }}</td>
+                                <td class="mono text-nowrap">
+                                    <x-retro.badge :tone="$alternative->stock > 0 ? 'info' : 'danger'">
+                                        {{ $alternative->stock_label }}
+                                    </x-retro.badge>
+                                </td>
                                 <td><x-retro.badge :tone="$alternative->target_segment->tone()">{{ $alternative->target_segment->label() }}</x-retro.badge></td>
                                 <td>
                                     <div class="d-flex flex-column gap-1 align-items-start">

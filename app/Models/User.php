@@ -10,7 +10,10 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    /** is_admin sengaja TIDAK mass-assignable agar tidak bisa diubah lewat request. */
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_USER = 'user';
+
+    /** is_admin dan role sengaja TIDAK mass-assignable agar tidak bisa diubah lewat request. */
     protected $fillable = [
         'name',
         'email',
@@ -29,5 +32,15 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
         ];
+    }
+
+    public function isAdmin(): bool
+    {
+        return (bool) $this->is_admin || $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isUser(): bool
+    {
+        return ! $this->isAdmin() && $this->role === self::ROLE_USER;
     }
 }

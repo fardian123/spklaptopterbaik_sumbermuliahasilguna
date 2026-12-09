@@ -29,6 +29,7 @@ class AlternativeRequest extends FormRequest
             'screen' => ['required', 'string', 'max:100'],
             'price_category' => ['required', 'string', Rule::exists('price_category_maps', 'category')],
             'actual_price' => ['nullable', 'integer', 'min:0', 'max:1000000000'],
+            'stock' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'target_segment' => ['required', Rule::enum(TargetSegment::class)],
             'is_active' => ['nullable', 'boolean'],
             'needs_review' => ['nullable', 'boolean'],
@@ -61,6 +62,7 @@ class AlternativeRequest extends FormRequest
             'screen' => 'layar',
             'price_category' => 'kategori harga',
             'actual_price' => 'harga aktual',
+            'stock' => 'stok',
             'target_segment' => 'segmen target',
             'review_note' => 'catatan tinjauan',
         ];

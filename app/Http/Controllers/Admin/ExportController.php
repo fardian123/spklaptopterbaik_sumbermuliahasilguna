@@ -23,6 +23,7 @@ class ExportController extends Controller
                     (int) $a->ram_gb, (int) $a->storage_gb, $a->gpu, $a->screen, $a->price_category,
                     $a->target_segment->value,
                     $a->actual_price !== null ? (int) $a->actual_price : null,
+                    (int) $a->stock,
                     $a->is_active ? 'Ya' : 'Tidak',
                     $a->needs_review ? 'Ya' : 'Tidak',
                     $a->review_note,

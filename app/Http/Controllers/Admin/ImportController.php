@@ -124,7 +124,8 @@ class ImportController extends Controller
                 [
                     ['Kolom', 'Keterangan'],
                     ['Kode, Vendor, Nama Produk, SKU, Prosesor, RAM, Storage, GPU, Layar, Kategori Harga, Segmen Target', 'Wajib diisi'],
-                    ['Harga Aktual, Aktif, Perlu Ditinjau, Catatan Tinjauan', 'Opsional; sel kosong = tidak diubah (atau bawaan untuk data baru)'],
+                    ['Harga Aktual, Stok, Aktif, Perlu Ditinjau, Catatan Tinjauan', 'Opsional; sel kosong = tidak diubah (atau bawaan untuk data baru)'],
+                    ['Stok', 'Bilangan bulat >= 0 (bawaan: 0)'],
                     ['RAM, Storage', 'Angka GB atau teks seperti "16 GB" / "1 TB"'],
                     ['Aktif, Perlu Ditinjau', 'Ya atau Tidak'],
                     ['Maksimal', '1000 baris dan 2 MB per berkas'],

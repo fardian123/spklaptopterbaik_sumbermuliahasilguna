@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\TargetSegment;
 use App\Models\Alternative;
 use App\Models\Criterion;
+use App\Models\User;
 use App\Services\Criteria\AlternativeValueService;
 use App\Services\Recommendation\RecommendationService;
 use App\Services\Saw\SawService;
@@ -25,12 +26,15 @@ class PublicRecommendationTest extends TestCase
     private const SEDANG = 'Sedang (Rp 8 Jt - Rp 12 Jt)';
     private const MAHAL = 'Mahal (Rp 12 Jt - Rp 18 Jt)';
 
+    protected User $user;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed([PriceCategorySeeder::class, CriteriaSeeder::class]);
         $ids = Criterion::active()->ordered()->pluck('id')->all();
         app(WeightService::class)->saveManual(array_combine($ids, [0.3, 0.2, 0.15, 0.15, 0.1, 0.1]), null, null);
+        $this->user = User::factory()->user()->create();
     }
 
     private function strong(): array
@@ -57,6 +61,7 @@ class PublicRecommendationTest extends TestCase
             'screen' => '15.6" - 16.0" IPS / FHD',
             'price_category' => self::MURAH,
             'target_segment' => self::OFFICE,
+            'stock' => 5,
             'is_active' => true,
             'needs_review' => false,
             'review_note' => null,
@@ -74,12 +79,18 @@ class PublicRecommendationTest extends TestCase
 
     private function search(array $params)
     {
-        return $this->get(route('recommendation.index', $params));
+        return $this->actingAs($this->user)->get(route('recommendation.index', $params));
     }
 
-    public function test_landing_tampil_tanpa_login_dan_tanpa_istilah_metode(): void
+    public function test_tamu_tidak_dapat_mengakses_pencarian_atau_hasil_rekomendasi(): void
     {
-        $response = $this->get(route('home'))->assertOk()
+        $this->get(route('home'))->assertRedirect(route('login'));
+        $this->get(route('recommendation.index', ['keperluan' => self::OFFICE]))->assertRedirect(route('login'));
+    }
+
+    public function test_halaman_pencarian_tampil_untuk_user_login_tanpa_istilah_metode(): void
+    {
+        $response = $this->actingAs($this->user)->get(route('home'))->assertOk()
             ->assertSee('Harga minimum')->assertSee('Harga maksimum')->assertSee('Cari rekomendasi');
 
         foreach (TargetSegment::cases() as $case) {
@@ -109,7 +120,7 @@ class PublicRecommendationTest extends TestCase
 
     public function test_input_dipertahankan_saat_validasi_gagal(): void
     {
-        $this->followingRedirects()
+        $this->actingAs($this->user)->followingRedirects()
             ->get(route('recommendation.index', ['keperluan' => self::OFFICE, 'min' => '9.000.000', 'max' => '5.000.000']))
             ->assertOk()
             ->assertSee('value="9.000.000"', false)
@@ -182,6 +193,18 @@ class PublicRecommendationTest extends TestCase
             ->assertSeeInOrder(['Rekomendasi Utama', 'Produk TOP', 'Alternatif Sesuai Kebutuhan', 'Produk LOW']);
     }
 
+    public function test_hasil_rekomendasi_menampilkan_informasi_stok_laptop(): void
+    {
+        $this->makeAlt('ADA', ['stock' => 7] + $this->strong());
+        $this->makeAlt('HABIS', ['stock' => 0] + $this->weak());
+        $this->hitungSaw();
+
+        $this->search(['keperluan' => self::OFFICE])->assertOk()
+            ->assertSee('Stok: 7 unit')
+            ->assertSee('Stok habis')
+            ->assertSee('Habis (0 unit)');
+    }
+
     public function test_tidak_ada_bocoran_di_html(): void
     {
         $this->makeAlt('LEAK', ['sku' => '99-SECRET', 'needs_review' => true, 'review_note' => 'CATATAN-RAHASIA', 'actual_price' => 7777777] + $this->strong());
@@ -198,15 +221,16 @@ class PublicRecommendationTest extends TestCase
 
     public function test_resource_hanya_memuat_kunci_daftar_putih(): void
     {
-        $this->makeAlt('OFF-1');
+        $this->makeAlt('OFF-1', ['stock' => 12]);
         $this->hitungSaw();
 
         $result = app(RecommendationService::class)->search(null, null, TargetSegment::Office);
 
         $this->assertTrue($result['available']);
+        $this->assertSame(12, $result['items'][0]['stok']);
         $keys = array_keys($result['items'][0]);
         sort($keys);
-        $expected = ['nama', 'vendor', 'prosesor', 'ram', 'penyimpanan', 'gpu', 'layar', 'kategori_harga', 'rentang_harga', 'segmen', 'label', 'utama', 'alasan'];
+        $expected = ['nama', 'vendor', 'prosesor', 'ram', 'penyimpanan', 'gpu', 'layar', 'stok', 'kategori_harga', 'rentang_harga', 'segmen', 'label', 'utama', 'alasan'];
         sort($expected);
         $this->assertSame($expected, $keys);
         $this->assertStringNotContainsString('sku-OFF-1', json_encode($result));

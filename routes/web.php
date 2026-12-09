@@ -19,24 +19,29 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Publik (tanpa login)
+| Halaman login (/) & autentikasi bersama (Admin dan User)
 |--------------------------------------------------------------------------
 */
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/rekomendasi', [RecommendationController::class, 'index'])
-    ->middleware('throttle:60,1')
-    ->name('recommendation.index');
-
-/*
-|--------------------------------------------------------------------------
-| Autentikasi admin (manual)
-|--------------------------------------------------------------------------
-*/
-Route::middleware('guest')->prefix('admin')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::middleware('guest')->group(function () {
+    Route::get('/', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:20,1') // lapis kedua per IP; pembatasan utama ada di AuthController
         ->name('login.attempt');
+    Route::get('/admin/login', fn () => redirect()->route('login'));
+});
+
+/*
+|--------------------------------------------------------------------------
+| Area pengguna terautentikasi (pencarian rekomendasi laptop & logout)
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/cari', [HomeController::class, 'index'])->name('home');
+    Route::get('/rekomendasi', [RecommendationController::class, 'index'])
+        ->middleware('throttle:60,1')
+        ->name('recommendation.index');
 });
 
 /*
@@ -44,61 +49,57 @@ Route::middleware('guest')->prefix('admin')->group(function () {
 | Area admin (wajib login sebagai admin)
 |--------------------------------------------------------------------------
 */
-Route::middleware('admin')->group(function () {
-    Route::post('/admin/logout', [AuthController::class, 'logout'])->name('logout');
+Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
-        Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
-        Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
-        Route::put('/profil/kata-sandi', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    // Kriteria
+    Route::resource('criteria', CriterionController::class)
+        ->parameters(['criteria' => 'criterion'])
+        ->except(['show']);
+    Route::patch('criteria/{criterion}/toggle', [CriterionController::class, 'toggle'])->name('criteria.toggle');
 
-        // Kriteria
-        Route::resource('criteria', CriterionController::class)
-            ->parameters(['criteria' => 'criterion'])
-            ->except(['show']);
-        Route::patch('criteria/{criterion}/toggle', [CriterionController::class, 'toggle'])->name('criteria.toggle');
+    // Pemetaan nilai kriteria
+    Route::get('criteria/{criterion}/maps', [CriterionValueMapController::class, 'index'])->name('criteria.maps.index');
+    Route::post('criteria/{criterion}/maps', [CriterionValueMapController::class, 'store'])->name('criteria.maps.store');
+    Route::put('criteria/{criterion}/maps/{map}', [CriterionValueMapController::class, 'update'])->name('criteria.maps.update');
+    Route::delete('criteria/{criterion}/maps/{map}', [CriterionValueMapController::class, 'destroy'])->name('criteria.maps.destroy');
 
-        // Pemetaan nilai kriteria
-        Route::get('criteria/{criterion}/maps', [CriterionValueMapController::class, 'index'])->name('criteria.maps.index');
-        Route::post('criteria/{criterion}/maps', [CriterionValueMapController::class, 'store'])->name('criteria.maps.store');
-        Route::put('criteria/{criterion}/maps/{map}', [CriterionValueMapController::class, 'update'])->name('criteria.maps.update');
-        Route::delete('criteria/{criterion}/maps/{map}', [CriterionValueMapController::class, 'destroy'])->name('criteria.maps.destroy');
+    // Kategori harga (interval Rupiah untuk filter publik)
+    Route::get('price-categories', [PriceCategoryController::class, 'index'])->name('price-categories.index');
+    Route::put('price-categories/{priceCategory}', [PriceCategoryController::class, 'update'])->name('price-categories.update');
 
-        // Kategori harga (interval Rupiah untuk filter publik)
-        Route::get('price-categories', [PriceCategoryController::class, 'index'])->name('price-categories.index');
-        Route::put('price-categories/{priceCategory}', [PriceCategoryController::class, 'update'])->name('price-categories.update');
+    // Alternatif
+    Route::post('alternatives/preview', [AlternativeController::class, 'preview'])->name('alternatives.preview');
+    Route::resource('alternatives', AlternativeController::class);
 
-        // Alternatif
-        Route::post('alternatives/preview', [AlternativeController::class, 'preview'])->name('alternatives.preview');
-        Route::resource('alternatives', AlternativeController::class);
+    // Bobot kriteria (aktif, manual)
+    Route::get('weights', [WeightController::class, 'index'])->name('weights.index');
+    Route::post('weights/manual', [WeightController::class, 'storeManual'])->name('weights.manual');
+    Route::post('weights/normalize', [WeightController::class, 'normalize'])->name('weights.normalize');
 
-        // Bobot kriteria (aktif, manual)
-        Route::get('weights', [WeightController::class, 'index'])->name('weights.index');
-        Route::post('weights/manual', [WeightController::class, 'storeManual'])->name('weights.manual');
-        Route::post('weights/normalize', [WeightController::class, 'normalize'])->name('weights.normalize');
+    // AHP
+    Route::get('ahp', [AhpController::class, 'index'])->name('ahp.index');
+    Route::post('ahp', [AhpController::class, 'calculate'])->name('ahp.calculate');
+    Route::get('ahp/{calculation}', [AhpController::class, 'show'])->name('ahp.show');
+    Route::post('ahp/{calculation}/apply', [AhpController::class, 'apply'])->name('ahp.apply');
 
-        // AHP
-        Route::get('ahp', [AhpController::class, 'index'])->name('ahp.index');
-        Route::post('ahp', [AhpController::class, 'calculate'])->name('ahp.calculate');
-        Route::get('ahp/{calculation}', [AhpController::class, 'show'])->name('ahp.show');
-        Route::post('ahp/{calculation}/apply', [AhpController::class, 'apply'])->name('ahp.apply');
+    // SAW, ranking, riwayat
+    Route::get('saw', [SawController::class, 'index'])->name('saw.index');
+    Route::post('saw', [SawController::class, 'run'])->name('saw.run');
+    Route::get('saw/{run}', [SawController::class, 'show'])->name('saw.show');
+    Route::get('ranking', [RankingController::class, 'index'])->name('ranking.index');
 
-        // SAW, ranking, riwayat
-        Route::get('saw', [SawController::class, 'index'])->name('saw.index');
-        Route::post('saw', [SawController::class, 'run'])->name('saw.run');
-        Route::get('saw/{run}', [SawController::class, 'show'])->name('saw.show');
-        Route::get('ranking', [RankingController::class, 'index'])->name('ranking.index');
-
-        // Import dan export
-        Route::get('import', [ImportController::class, 'index'])->name('import.index');
-        Route::post('import', [ImportController::class, 'upload'])->name('import.upload');
-        Route::get('import/preview', [ImportController::class, 'preview'])->name('import.preview');
-        Route::post('import/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
-        Route::post('import/cancel', [ImportController::class, 'cancel'])->name('import.cancel');
-        Route::get('import/template/{format}', [ImportController::class, 'template'])->whereIn('format', ['csv', 'xlsx'])->name('import.template');
-        Route::get('export/alternatives/{format}', [ExportController::class, 'alternatives'])->whereIn('format', ['csv', 'xlsx'])->name('export.alternatives');
-        Route::get('export/ranking/{format}', [ExportController::class, 'ranking'])->whereIn('format', ['csv', 'xlsx'])->name('export.ranking');
-    });
+    // Import dan export
+    Route::get('import', [ImportController::class, 'index'])->name('import.index');
+    Route::post('import', [ImportController::class, 'upload'])->name('import.upload');
+    Route::get('import/preview', [ImportController::class, 'preview'])->name('import.preview');
+    Route::post('import/confirm', [ImportController::class, 'confirm'])->name('import.confirm');
+    Route::post('import/cancel', [ImportController::class, 'cancel'])->name('import.cancel');
+    Route::get('import/template/{format}', [ImportController::class, 'template'])->whereIn('format', ['csv', 'xlsx'])->name('import.template');
+    Route::get('export/alternatives/{format}', [ExportController::class, 'alternatives'])->whereIn('format', ['csv', 'xlsx'])->name('export.alternatives');
+    Route::get('export/ranking/{format}', [ExportController::class, 'ranking'])->whereIn('format', ['csv', 'xlsx'])->name('export.ranking');
 });

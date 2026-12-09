@@ -5,6 +5,7 @@ use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -17,10 +18,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
         ]);
 
-        // Tamu yang membuka halaman admin diarahkan ke login;
-        // admin yang sudah login dan membuka halaman login diarahkan ke dashboard.
+        // Tamu diarahkan ke halaman login (/);
+        // pengguna yang sudah login diarahkan sesuai perannya (admin -> dashboard, user -> halaman pencarian).
         $middleware->redirectGuestsTo(fn () => route('login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        $middleware->redirectUsersTo(function (Request $request): string {
+            return $request->user()?->isAdmin()
+                ? route('admin.dashboard')
+                : route('home');
+        });
 
         $middleware->web(append: [
             SecurityHeaders::class,

@@ -150,7 +150,7 @@ class AlternativeImportService
         DB::transaction(function () use ($analysis, $criteria) {
             foreach ($analysis['rows'] as $row) {
                 if ($row['action'] === 'create') {
-                    $alternative = Alternative::create($row['payload'] + ['is_active' => true, 'needs_review' => false]);
+                    $alternative = Alternative::create($row['payload'] + ['stock' => 0, 'is_active' => true, 'needs_review' => false]);
                 } elseif ($row['action'] === 'update') {
                     $alternative = Alternative::findOrFail($row['existing_id']);
                     $alternative->update($row['payload']);
@@ -256,6 +256,23 @@ class AlternativeImportService
                 $payload['actual_price'] = (int) str_replace('.', '', $price);
             } else {
                 $errors[] = "Harga aktual tidak valid ('{$price}'). Isi angka tanpa simbol, mis. 12500000.";
+            }
+        }
+
+        $stock = $raw('stock');
+        if ($stock !== null) {
+            if (preg_match('/^(\d+)(?:\s*(?:unit|pcs|buah))?$/i', $stock, $m)) {
+                $val = (int) $m[1];
+            } elseif (is_numeric($stock) && (float) $stock >= 0 && floor((float) $stock) === (float) $stock) {
+                $val = (int) $stock;
+            } else {
+                $val = null;
+            }
+
+            if ($val === null || $val > 1000000) {
+                $errors[] = "Stok tidak valid ('{$stock}'). Isi bilangan bulat minimal 0.";
+            } else {
+                $payload['stock'] = $val;
             }
         }
 

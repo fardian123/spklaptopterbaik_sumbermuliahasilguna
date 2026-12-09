@@ -18,6 +18,13 @@ return [
         'email' => env('ADMIN_EMAIL'),
         'password' => env('ADMIN_PASSWORD'),
     ],
+
+    // Akun pengguna standar yang dibuat oleh UserSeeder.
+    'user' => [
+        'name' => env('USER_NAME', 'Pengguna'),
+        'email' => env('USER_EMAIL', 'user@spk.test'),
+        'password' => env('USER_PASSWORD', 'password123'),
+    ],
     // Pengaturan halaman publik (Fase 7).
     'public' => [
         'max_results' => 6,            // jumlah laptop maksimum yang ditampilkan per pencarian

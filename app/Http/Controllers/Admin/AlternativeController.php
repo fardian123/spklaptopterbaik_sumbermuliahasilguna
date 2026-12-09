@@ -20,7 +20,7 @@ use Illuminate\View\View;
 
 class AlternativeController extends Controller
 {
-    private const SORTS = ['id', 'vendor', 'product_title', 'price_category', 'target_segment', 'ram_gb', 'storage_gb'];
+    private const SORTS = ['id', 'vendor', 'product_title', 'price_category', 'stock', 'target_segment', 'ram_gb', 'storage_gb'];
 
     public function __construct(
         private readonly AlternativeValueService $values,
@@ -88,7 +88,7 @@ class AlternativeController extends Controller
 
     public function create(): View
     {
-        return view('admin.alternatives.form', $this->formData(new Alternative(['is_active' => true])));
+        return view('admin.alternatives.form', $this->formData(new Alternative(['is_active' => true, 'stock' => 0])));
     }
 
     public function store(AlternativeRequest $request): RedirectResponse
@@ -228,6 +228,7 @@ class AlternativeController extends Controller
     private function attributesFrom(AlternativeRequest $request): array
     {
         $data = $request->safe()->except(['manual']);
+        $data['stock'] = (int) ($data['stock'] ?? 0);
         $data['is_active'] = $request->boolean('is_active');
         $data['needs_review'] = $request->boolean('needs_review');
 

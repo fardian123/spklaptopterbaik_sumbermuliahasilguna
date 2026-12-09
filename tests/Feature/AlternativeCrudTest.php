@@ -210,4 +210,41 @@ class AlternativeCrudTest extends TestCase
             'code' => 'A101', 'needs_review' => true, 'review_note' => 'RAM tidak cocok dengan judul',
         ]);
     }
+
+    public function test_admin_dapat_menyimpan_dan_memperbarui_stok(): void
+    {
+        $this->signIn();
+
+        $this->post(route('admin.alternatives.store'), $this->payload(['stock' => 15]))
+            ->assertRedirect();
+
+        $alternative = Alternative::where('code', 'A101')->firstOrFail();
+        $this->assertSame(15, $alternative->stock);
+        $this->get(route('admin.alternatives.show', $alternative))->assertOk()->assertSee('15 unit');
+
+        $this->put(route('admin.alternatives.update', $alternative), $this->payload(['stock' => 0]))
+            ->assertRedirect();
+
+        $this->assertSame(0, $alternative->fresh()->stock);
+        $this->get(route('admin.alternatives.index'))->assertOk()->assertSee('Stok habis');
+    }
+
+    public function test_stok_negatif_atau_bukan_bilangan_bulat_ditolak(): void
+    {
+        $this->signIn();
+
+        $this->post(route('admin.alternatives.store'), $this->payload(['stock' => -1]))
+            ->assertSessionHasErrors('stock');
+        $this->post(route('admin.alternatives.store'), $this->payload(['stock' => 'abc']))
+            ->assertSessionHasErrors('stock');
+    }
+
+    public function test_alternative_seeder_memuat_data_excel_dan_mengisi_stok_bawaan(): void
+    {
+        $this->seed(\Database\Seeders\AlternativeSeeder::class);
+
+        $this->assertDatabaseCount('alternatives', 100);
+        $first = Alternative::where('code', 'A1')->firstOrFail();
+        $this->assertSame(0, $first->stock);
+    }
 }

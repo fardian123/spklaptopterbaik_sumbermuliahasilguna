@@ -59,6 +59,7 @@
                         @endif
                     </dd>
                     <dt>Harga aktual</dt><dd>{{ $alternative->actual_price !== null ? 'Rp '.number_format($alternative->actual_price, 0, ',', '.') : '—' }}</dd>
+                    <dt>Stok</dt><dd><x-retro.badge :tone="$alternative->stock > 0 ? 'info' : 'danger'">{{ $alternative->stock_label }}</x-retro.badge></dd>
                     <dt>Segmen target</dt><dd><x-retro.badge :tone="$alternative->target_segment->tone()">{{ $alternative->target_segment->label() }}</x-retro.badge></dd>
                     <dt>Status</dt><dd><x-retro.badge :tone="$alternative->is_active ? 'success' : 'neutral'">{{ $alternative->is_active ? 'Aktif' : 'Nonaktif' }}</x-retro.badge></dd>
                 </dl>
